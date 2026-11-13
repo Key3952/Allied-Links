@@ -22,6 +22,7 @@ dependencies: []
 repo: https://github.com/allied-links/allied-links
 support: https://github.com/allied-links/allied-links/issues
 port: 3080
+icon: https://raw.githubusercontent.com/allied-links/allied-links/main/allied-allied-links/icon.jpg
 gallery: []
 path: ""
 defaultUsername: "root"

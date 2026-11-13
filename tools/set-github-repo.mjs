@@ -28,7 +28,8 @@ for (const rel of files) {
   text = text
     .replace(/ghcr\.io\/[a-z0-9_.-]+\/[a-z0-9_.-]+:latest/gi, `ghcr.io/${lowerRepo}:latest`)
     .replace(/GITHUB_REPO:\s*"\$\{GITHUB_REPO:-[^}]+\}"/g, `GITHUB_REPO: "\${GITHUB_REPO:-${repo}}"`)
-    .replace(/https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/g, `https://github.com/${repo}`);
+    .replace(/https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+/g, `https://github.com/${repo}`)
+    .replace(/https:\/\/raw\.githubusercontent\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\//g, `https://raw.githubusercontent.com/${repo}/`);
   fs.writeFileSync(full, text, 'utf8');
   console.log(`Updated ${rel} -> ${repo}`);
 }
