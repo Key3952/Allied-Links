@@ -1,0 +1,115 @@
+# Allied Links (AL)
+
+An invite-only, old-school imageboard with a group messenger and voice rooms. English and Russian.
+
+- **Walls** (boards like `/b/`): anyone can read; only members can post. Every post waits for an admin's approval; posts by admins and root appear at once. Threads, replies, images, `>greentext`, `>>123` quote links, catalog view.
+- **Languages**: English for everyone; Russian only after login. Members switch with "Language: EN / RU" at the bottom of every page (the first visit after login picks the browser's language). Chat notices and messages for members come in each person's language.
+- **Themes**: Yotsuba and Yotsuba B (classic), and Modern (clean cards; turns dark when the device is in dark mode). Picked at the bottom of every page.
+- **Login by email**: no passwords. A 6-digit code (and a link) is emailed.
+- **Trust tree**: you join only with an invite code. The member who made it becomes your sponsor. Ban someone and everyone who depends only on them falls too; their sponsors get a strike. A second sponsor ("vouch") protects you and everyone below you.
+- **Rules page**: a numbered list of what is not allowed, in both languages, edited by root on **admin → rules**. New members must accept it when they register. Staff can pick "rule 3" as the reason for a strike or ban.
+- **Messenger**: groups only, no private messages. Root creates groups and picks the members ("everyone" groups also take in every new member). Messages can be edited and deleted by their author, reacted to (👍 ❤️ 😂 😮 😢 👎) and pinned by admins. Every group has voice rooms: when someone enters the empty room, a new empty one appears below it.
+- **Chat auto-moderation** (**admin → auto-moderation**): banned words (`word*` catches endings, Latin/Cyrillic look-alikes count as the same), no links from members younger than N days, no flooding or repeating. Repeated blocked messages mute the sender in chat for a while.
+- **For admins**: the full history of every chat group, including deleted messages and earlier versions of edited ones (**admin → chat history**). Root adds and removes admins on **admin → admins** or with one click on anyone's profile.
+
+## The rules (where to change them)
+
+All these numbers are in [config.txt](config.txt) (STRIKES_TO_BAN_MEMBER, INVITES_MEMBER, MAX_SPONSORS…): change them there and restart the site.
+
+| | member | admin | root |
+|---|---|---|---|
+| invite codes | 3 per 14 days | 15 per 7 days | unlimited |
+| strikes until ban | 3 | 10 | can't be banned |
+| posts need approval | yes | no | no |
+| can strike / time-ban / ban | – | members | members and admins |
+| create walls, chat groups, make admins, unban | – | – | yes |
+
+- A permanent ban collapses the whole branch below the person, except people who also have a second sponsor who is still active.
+- When someone is banned, each of their sponsors gets a strike. Reaching the strike limit is a ban too, so it can chain upwards.
+- Time bans only make the person read-only for a while. Nobody else is affected.
+- Admins see a preview of exactly who would fall before confirming a ban. Root can unban, and optionally bring back the collapsed branch.
+
+## Try it on your computer
+
+You need Node.js 22.13 or newer (you have 24).
+
+1. Double-click `run-local.cmd`.
+2. Open http://localhost:3000
+3. Log in with `root@allied.test`. No email is sent locally: the code appears in the black window.
+
+To act as a second person at the same time, open http://127.0.0.1:3000 in another tab: the browser keeps separate logins for `localhost` and `127.0.0.1`.
+
+Run the tests (trust rules, auto-moderation, translations) with `npm test`. Every new English phrase needs a Russian line in [src/lang/ru.js](src/lang/ru.js): the test lists any that are missing.
+
+## Console copy in Google Docs
+
+With `CONSOLE_MIRROR` set (see `config.txt`), the site writes a short copy of its console to a file in the Google Drive folder: one line per event, login codes, login links and email addresses hidden. A small script inside the Google Doc «Консоль сайтика» copies new lines into the doc once a minute, with nothing else running: open the doc, Extensions → Apps Script, paste [tools/console-apps-script.gs](tools/console-apps-script.gs), run `setup` once and allow access.
+
+## Put it online
+
+The best fit is one small Linux server (VPS) running Docker Compose with three containers:
+
+- **app**: the site (Node.js + SQLite in one file, images on disk; everything in one Docker volume)
+- **caddy**: gets free HTTPS certificates automatically. HTTPS is required: browsers allow the microphone only on secure sites.
+- **turn** (coturn): relays voice for people behind strict routers or mobile networks, where direct peer-to-peer connections fail.
+
+Why not shared hosting or "serverless": the messenger needs a permanently running server with WebSockets, and voice needs UDP ports. A VPS with Docker gives you both, and moving to another provider is just copying one volume.
+
+### Steps
+
+1. **Rent a VPS**: Ubuntu 24.04, 1–2 GB RAM, a public IPv4 address. A data center in Europe (Netherlands, Germany, Finland) gives good speed both for Russia and for the rest of the world.
+2. **Get a domain** and add a DNS `A` record pointing to the server's IP (for example `board.example.com`).
+3. **Install Docker** on the server:
+   ```
+   curl -fsSL https://get.docker.com | sh
+   ```
+4. **Copy this folder** to the server, for example to `/opt/allied_links` (WinSCP works fine from Windows). You don't need `node_modules`, `data` or `local.env`.
+5. **Fill in the settings**:
+   ```
+   cd /opt/allied_links
+   cp .env.example .env
+   nano .env
+   ```
+   Set `DOMAIN`, `ROOT_EMAIL`, the SMTP settings and a long random `TURN_SECRET`.
+6. **Open the ports** in the provider's firewall (and `ufw`, if it is on): TCP 80 and 443, UDP 443, TCP and UDP 3478, UDP 49160–49200.
+7. **Start it**:
+   ```
+   docker compose up -d --build
+   ```
+8. Open `https://your-domain`, log in with `ROOT_EMAIL`, create the first wall in **admin → walls**, make invite codes in **invites**, and create chat groups in **admin → chat groups**.
+
+If the provider puts servers behind NAT (AWS, Google Cloud, Oracle), uncomment the `--external-ip` line in `docker-compose.yml` and put the public IP there.
+
+### Russian law: what the site does and what is in the settings
+
+- **No data abroad (152-FZ art. 12):** every file is served from the site itself (no CDN, fonts, analytics or captcha; the CSP forbids anything else); login emails go through a Russian mail service (`SMTP_PRESET`, see below).
+- **Consent (152-FZ):** registration requires ticking the consent box (checked on the server); the time and the policy version are stored (`users.consent_at`, `consent_version`). When the policy text changes, raise `PRIVACY_VERSION` in `src/privacy.js` and members are asked again.
+- **Deleting an account:** Settings → "Delete my account". Personal data is erased at once; posts, messages and files are hidden and kept for the storage period, then wiped by the daily rotation. In ORI mode the former name, email and phone are kept hidden for the same period, so root can still answer a lawful request (admin → records finds them by the old name or email).
+- **Nothing is destroyed early:** deleting or rejecting a post, deleting a wall or a chat group, rejecting a chat file only hides the content; it is wiped after the storage period (at least a year, as the user asked: 149-FZ needs a year of records and six months of content).
+- **Admin → site settings → "Law and data":** ORI mode (records who sent what, when and from which IP; 149-FZ art. 10.1), the storage period (at least 365 days), voice rooms on/off, and the phone field at registration (off / optional / required).
+- **Owner contact:** set it in site settings; it shows in the footer and in the privacy policy, and the admin pages warn while it is empty. Root can export everything kept about a member under admin → records.
+- **Rules:** a rule ending with `[RF]` links to the list of information prohibited in Russia; the built-in auto-moderation list covers VPN and gambling ads, drug sales and suicide groups. "18+" is in the footer of every page.
+
+### Email
+
+Use a Russian mail service so members' emails stay in Russia (152-FZ, art. 12): set `SMTP_PRESET=yandex` (or `mailru`, `rambler`, `beget`) and put the mailbox and its "app password" in `SMTP_USER` / `SMTP_PASS`. `SMTP_HOST` / `SMTP_PORT` override the preset for your own mail server in Russia. The site prints a warning at start if the host is not a known Russian service (a preset, a .ru / .su / .рф domain, or your own server by IP address), and if SMTP_PRESET has a typo.
+
+If neither `SMTP_PRESET` nor `SMTP_HOST` is set, the codes are printed to the log instead. That is also the emergency way in as root:
+```
+docker compose logs -f app
+```
+
+### Everyday commands (on the server, in /opt/allied_links)
+
+| What | Command |
+|---|---|
+| status | `docker compose ps` |
+| logs | `docker compose logs -f app` |
+| update after copying new files | `docker compose up -d --build` |
+| backup | `docker compose exec app node src/backup.js` then `docker compose cp app:/data ./backup-$(date +%F)` |
+| stop | `docker compose down` (data stays in the volume) |
+
+## Limits worth knowing
+
+- Voice is peer-to-peer: everyone in a room sends audio to everyone else. Rooms are capped at 10 people. For bigger rooms the next step is adding a media server (for example LiveKit) in front of the voice rooms.
+- One SQLite file handles thousands of members easily. Images are stored on the server's disk.

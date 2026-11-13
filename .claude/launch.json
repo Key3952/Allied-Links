@@ -1,0 +1,14 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "allied-links",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "--env-file=local.env",
+        "src/server.js"
+      ],
+      "port": 3000
+    }
+  ]
+}

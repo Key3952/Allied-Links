@@ -1,0 +1,57 @@
+# Allied Links settings.
+# Each line is  NAME = value . Lines starting with # are notes; a note can also follow a value after a space
+# (PORT = 3000  # note). A value that itself contains " #" goes in quotes: SMTP_PASS = "my #pass".
+# After a change: save this file, close the black window of the site and start run-local.cmd again.
+# Things admins change on the site itself (admin -> site settings: invite expiry, probation, upload sizes,
+# voice, ORI mode, storage period, phone field) are not here.
+
+# ---------------------------------------------------------------- the site
+PORT = 3000
+SITE_NAME = Allied Links
+# The address people open (used in login links and invite links).
+BASE_URL = http://ewz-67.tail979524.ts.net:3000
+# Where the database and uploaded files are kept.
+DATA_DIR = ./data
+# Time zone: night-time achievements and the times in the console use it.
+TZ = Europe/Moscow
+
+# ---------------------------------------------------------------- root
+# The root account: created (or moved to this email) when the site starts.
+ROOT_EMAIL = root@allied.test
+ROOT_NAME = root
+
+# ---------------------------------------------------------------- email for login codes
+# Empty SMTP_PRESET = no email is sent: login codes appear in the black window.
+# yandex or mailru: put the mailbox in SMTP_USER and its "app password" in SMTP_PASS.
+SMTP_PRESET =
+SMTP_USER =
+SMTP_PASS =
+MAIL_FROM =
+
+# ---------------------------------------------------------------- console copy for Google Docs
+# A short copy of the console (codes and emails hidden) goes to this file in Google Drive.
+CONSOLE_MIRROR = G:/Мой диск/allied-links-console.txt
+
+# ---------------------------------------------------------------- the trust tree
+# Strikes until a ban. Root can never be banned.
+STRIKES_TO_BAN_MEMBER = 3
+STRIKES_TO_BAN_ADMIN = 10
+# Invite codes: how many, per how many days. Root has no limit.
+INVITES_MEMBER = 3
+INVITES_MEMBER_DAYS = 14
+INVITES_ADMIN = 15
+INVITES_ADMIN_DAYS = 7
+# Sponsors one member can have (the first invite plus extra vouches).
+MAX_SPONSORS = 2
+
+# ---------------------------------------------------------------- appeals
+# After a rejected appeal, the same strike or ban can be appealed again this many days later.
+APPEAL_AGAIN_DAYS = 7
+# Appeals one member can send in a day.
+APPEALS_PER_DAY = 5
+# How many days a rejected post can be appealed.
+POST_APPEAL_DAYS = 14
+
+# ---------------------------------------------------------------- logins
+# Days a login lasts without visiting the site.
+SESSION_DAYS = 30

@@ -1,0 +1,21 @@
+{
+  "name": "allied-links",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Allied Links (AL): invite-tree imageboard with moderated walls, group chat and voice rooms",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "local": "node --env-file=local.env src/server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "dependencies": {
+    "nodemailer": "^10.2.1",
+    "qrcode-generator": "^2.0.4",
+    "ws": "^8.22.0"
+  }
+}

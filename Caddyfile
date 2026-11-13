@@ -1,0 +1,9 @@
+{$DOMAIN} {
+	encode gzip
+	# The site checks its own limits per file kind (admin → site settings, up to 200 MB for video);
+	# this is only the outer cap, so it must not be smaller than those.
+	request_body {
+		max_size 220MB
+	}
+	reverse_proxy app:3000
+}

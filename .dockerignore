@@ -1,0 +1,10 @@
+node_modules
+data
+data_backup_*
+.env
+local.env
+config.txt
+test
+.git
+.claude
+*.cmd
