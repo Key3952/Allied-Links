@@ -1,8 +1,8 @@
 #!/bin/sh
 # Allied Links container entrypoint:
 # 1. Loads persistent /data/umbrel.env (creating a template on first start if missing).
-# 2. If GITHUB_REPO="owner/repo" is set, pulls the latest GitHub Release (or branch) tarball
-#    into /app/src and /app/public before starting the server.
+# 2. If GITHUB_REPO="owner/repo" is set to a real repository, pulls the latest GitHub Release
+#    (or branch) tarball into /app/src and /app/public before starting the server.
 
 set -e
 
@@ -32,7 +32,7 @@ MAIL_FROM=
 # Automatic code updates from GitHub on container start:
 # Set GITHUB_REPO=owner/repo (e.g. myuser/allied-links)
 # GITHUB_UPDATE_MODE=release (pulls latest GitHub Release) or branch (pulls GITHUB_BRANCH)
-GITHUB_REPO=
+GITHUB_REPO=${GITHUB_REPO:-}
 GITHUB_UPDATE_MODE=release
 GITHUB_BRANCH=main
 GITHUB_TOKEN=
@@ -41,7 +41,7 @@ EOF
     echo "[init] Created default configuration at $ENV_FILE"
   fi
 
-  # Export non-empty settings from /data/umbrel.env without overriding explicitly non-empty container env vars
+  # Export non-empty settings from /data/umbrel.env
   while IFS= read -r line || [ -n "$line" ]; do
     case "$line" in
       ''|\#*) continue ;;
@@ -50,7 +50,7 @@ EOF
     val="$(printf '%s' "$line" | cut -d= -f2-)"
     if [ -n "$key" ] && [ -n "$val" ]; then
       eval "cur=\${$key:-}"
-      if [ -z "$cur" ]; then
+      if [ -z "$cur" ] || [ "$cur" = "allied-links/allied-links" ] || [ "$cur" = "owner/repo" ]; then
         export "$key=$val"
       fi
     fi
@@ -58,7 +58,7 @@ EOF
 fi
 
 # Optional auto-update from GitHub Release or branch tarball
-if [ -n "${GITHUB_REPO:-}" ] && [ "${GITHUB_REPO}" != "owner/repo" ]; then
+if [ -n "${GITHUB_REPO:-}" ] && [ "${GITHUB_REPO}" != "owner/repo" ] && [ "${GITHUB_REPO}" != "allied-links/allied-links" ]; then
   echo "[auto-update] Checking GitHub (${GITHUB_REPO}, mode=${GITHUB_UPDATE_MODE:-release})..."
   if node -e '
     const fs = require("node:fs");

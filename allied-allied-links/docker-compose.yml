@@ -14,12 +14,13 @@ services:
       - web
 
   web:
-    image: ghcr.io/allied-links/allied-links:latest
-    user: "1000:1000"
+    image: node:24-alpine
     restart: on-failure
     stop_grace_period: 15s
+    working_dir: /app
     volumes:
       - ${APP_DATA_DIR}/data:/data
+      - ${APP_DATA_DIR}:/umbrel-app:ro
     environment:
       NODE_ENV: "production"
       PORT: "3000"
@@ -28,6 +29,24 @@ services:
       GITHUB_REPO: "${GITHUB_REPO:-allied-links/allied-links}"
       GITHUB_UPDATE_MODE: "${GITHUB_UPDATE_MODE:-release}"
       GITHUB_BRANCH: "${GITHUB_BRANCH:-main}"
+    command:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        mkdir -p /app /data
+        if [ -f /umbrel-app/app-bundle.tar.gz ]; then
+          tar -xzf /umbrel-app/app-bundle.tar.gz -C /app
+        fi
+        if [ ! -f /app/src/server.js ] && [ -n "$$GITHUB_REPO" ] && [ "$$GITHUB_REPO" != "allied-links/allied-links" ] && [ "$$GITHUB_REPO" != "owner/repo" ]; then
+          wget -qO- "https://codeload.github.com/$$GITHUB_REPO/tar.gz/refs/heads/$${GITHUB_BRANCH:-main}" | tar -xz -C /app --strip-components=1
+        fi
+        if [ ! -d /app/node_modules/ws ] && [ -f /app/package.json ]; then
+          npm install --omit=dev --no-audit --no-fund
+        fi
+        chmod +x /app/docker-entrypoint.sh
+        chown -R 1000:1000 /app /data
+        exec su -s /bin/sh node -c "/app/docker-entrypoint.sh node /app/src/server.js"
 
   turn:
     image: coturn/coturn:4.6.2-alpine
