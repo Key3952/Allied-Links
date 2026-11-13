@@ -65,10 +65,12 @@ function serveStatic(ctx) {
 }
 const staticCache = new Map();
 
+const baseHost = (() => { try { return new URL(config.baseUrl).host; } catch { return ''; } })();
+
 function securityHeaders(req, res) {
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
   const localHost = req.headers.host || 'localhost';
-  const wsHosts = [...new Set([host, localHost])].flatMap(h => [`ws://${h}`, `wss://${h}`]).join(' ');
+  const wsHosts = [...new Set([host, localHost, baseHost].filter(Boolean))].flatMap(h => [`ws://${h}`, `wss://${h}`]).join(' ');
   const frameAncestors = process.env.CSP_HEADER_VALUE
     ? process.env.CSP_HEADER_VALUE.replace(/;\s*$/, '')
     : "frame-ancestors 'self' https://*.google.com";
@@ -94,7 +96,7 @@ function checkOrigin(req) {
   let host;
   try { host = new URL(origin).host; } catch { host = ''; }
   const fwdHost = req.headers['x-forwarded-host'] ? String(req.headers['x-forwarded-host']).split(',')[0].trim() : '';
-  if (host !== req.headers.host && (!fwdHost || host !== fwdHost)) {
+  if (host !== req.headers.host && (!fwdHost || host !== fwdHost) && (!baseHost || host !== baseHost)) {
     throw new UserError(t('This form was sent from another website.'), 403);
   }
 }

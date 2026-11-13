@@ -101,6 +101,27 @@ Arch Linux includes `nodejs` (v24+), `caddy`, `coturn`, and `docker` in the offi
    The script configures kernel UDP buffers (`/etc/sysctl.d/99-allied-links.conf`), generates `TURN_SECRET` if blank, sets up UFW firewall rules (`80/tcp`, `443/tcp`, `443/udp`, `3478/tcp`, `3478/udp`, `49160:49200/udp`), and starts the services.
 3. For native mode, data is stored in `/var/lib/allied-links` and logs are available via `journalctl -u allied-links -f`.
 
+### Deploying on Umbrel Server (umbrelOS)
+
+Allied Links includes a ready-to-run **Umbrel Server** package in [`deploy/umbrel/`](deploy/umbrel/) (`umbrel-app.yml`, `docker-compose.yml` with `getumbrel/app-proxy`, `exports.sh`, and `setup-umbrel.sh`):
+
+1. Copy this repository to your Umbrel Server (for example via `scp` or `git clone` over `ssh umbrel@umbrel.local`):
+   ```bash
+   ssh umbrel@umbrel.local
+   git clone <your-repo-url> ~/allied_links
+   cd ~/allied_links
+   ```
+2. Run the Umbrel installer script:
+   ```bash
+   sudo bash deploy/umbrel/setup-umbrel.sh
+   ```
+   The script builds `allied-links:local`, sets up `/home/umbrel/umbrel/app-data/allied-links` with `1000:1000` permissions, generates a random `TURN_SECRET`, and starts `app_proxy` (port `3080`), `web`, and `turn`.
+3. Open `http://umbrel.local:3080` (or expose port `3080` via Umbrel's **Cloudflare Tunnel** or **Tailscale** app for HTTPS microphone access in voice rooms).
+4. To view login codes (when SMTP is not configured) or the `root` second-step code:
+   ```bash
+   docker compose -p allied-links -f /home/umbrel/umbrel/app-data/allied-links/docker-compose.yml logs -f web
+   ```
+
 ### Russian law: what the site does and what is in the settings
 
 - **No data abroad (152-FZ art. 12):** every file is served from the site itself (no CDN, fonts, analytics or captcha; the CSP forbids anything else); login emails go through a Russian mail service (`SMTP_PRESET`, see below).
