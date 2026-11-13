@@ -1,0 +1,33 @@
+manifestVersion: 1
+id: allied-allied-links
+category: social
+name: Allied Links
+version: "1.0.0"
+tagline: Invite-tree imageboard with moderated walls, group messenger & voice rooms
+description: >-
+  Allied Links (AL) is a self-hosted, invite-only imageboard with a trust tree,
+  pre-moderated walls, group messenger over WebSockets, and peer-to-peer WebRTC
+  voice rooms. Built on Node.js 24 and SQLite with zero external CDNs or trackers.
+
+  Features:
+  - Trust tree & dual-sponsor vouches: permanent bans collapse only branches without a second active sponsor.
+  - Pre-moderated walls (/b/, catalog view, greentext, quote links, automatic EXIF/GPS stripping on images and MP4s).
+  - Group messenger with message history, reactions, pins, file library, and dynamic WebRTC voice rooms.
+  - Built-in auto-moderation (look-alike Cyrillic/Latin filter, flood protection, link probation).
+  - Bilingual interface (English & Russian) and strict Nord TUI dark aesthetic.
+  - Automatic updates from GitHub Releases or branch tarball on container restart.
+developer: Allied Links
+website: https://github.com/allied-links/allied-links
+dependencies: []
+repo: https://github.com/allied-links/allied-links
+support: https://github.com/allied-links/allied-links/issues
+port: 3080
+gallery: []
+path: ""
+defaultUsername: "root"
+deterministicPassword: false
+releaseNotes: >-
+  Initial Umbrel Community App Store release with automatic GitHub Release / branch code sync,
+  Nord TUI dark aesthetic, and Coturn WebRTC voice relay.
+submitter: Allied Links
+submission: https://github.com/allied-links/allied-links

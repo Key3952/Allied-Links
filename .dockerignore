@@ -11,7 +11,10 @@ config.txt
 test
 tools
 deploy
+allied-allied-links
+umbrel-app-store.yml
 .git
+.github
 .claude
 *.cmd
 *.md

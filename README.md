@@ -103,24 +103,26 @@ Arch Linux includes `nodejs` (v24+), `caddy`, `coturn`, and `docker` in the offi
 
 ### Deploying on Umbrel Server (umbrelOS)
 
-Allied Links includes a ready-to-run **Umbrel Server** package in [`deploy/umbrel/`](deploy/umbrel/) (`umbrel-app.yml`, `docker-compose.yml` with `getumbrel/app-proxy`, `exports.sh`, and `setup-umbrel.sh`):
+This repository is structured as a ready-to-use **Umbrel Community App Store** ([`umbrel-app-store.yml`](umbrel-app-store.yml) + [`allied-allied-links/`](allied-allied-links/)) with automatic code updates from GitHub Releases:
 
-1. Copy this repository to your Umbrel Server (for example via `scp` or `git clone` over `ssh umbrel@umbrel.local`):
+#### Option A: Install from the Umbrel GUI App Store (recommended)
+1. Push this repository to your GitHub account (e.g. `https://github.com/yourname/allied-links`) and set your repo name once:
    ```bash
-   ssh umbrel@umbrel.local
-   git clone <your-repo-url> ~/allied_links
-   cd ~/allied_links
+   node tools/set-github-repo.mjs yourname/allied-links
+   git commit -am "Set GitHub repo for Umbrel App Store" && git push
    ```
-2. Run the Umbrel installer script:
-   ```bash
-   sudo bash deploy/umbrel/setup-umbrel.sh
-   ```
-   The script builds `allied-links:local`, sets up `/home/umbrel/umbrel/app-data/allied-links` with `1000:1000` permissions, generates a random `TURN_SECRET`, and starts `app_proxy` (port `3080`), `web`, and `turn`.
-3. Open `http://umbrel.local:3080` (or expose port `3080` via Umbrel's **Cloudflare Tunnel** or **Tailscale** app for HTTPS microphone access in voice rooms).
-4. To view login codes (when SMTP is not configured) or the `root` second-step code:
-   ```bash
-   docker compose -p allied-links -f /home/umbrel/umbrel/app-data/allied-links/docker-compose.yml logs -f web
-   ```
+   GitHub Actions ([`.github/workflows/release-umbrel.yml`](.github/workflows/release-umbrel.yml)) automatically runs the test suite and publishes a multi-arch (`amd64` + `arm64`) image to `ghcr.io/yourname/allied-links:latest`.
+2. In your Umbrel web interface, open **App Store → `•••` (top right) → Community App Stores → Add**, paste `https://github.com/yourname/allied-links`, and click **Add**.
+3. Open **Allied Links App Store** in Umbrel and click **Install** on **Allied Links**.
+4. **Updating the code**:
+   - **Instant update from GitHub Releases (no image rebuild required)**: When the container starts (`docker-entrypoint.sh`), it checks `https://api.github.com/repos/<owner>/<repo>/releases/latest` (or the `main` branch if `GITHUB_UPDATE_MODE=branch`) and downloads the latest `src/` and `public/` tarball directly from GitHub. Just publish a new Release on GitHub and click **Restart** on the Allied Links tile in Umbrel!
+   - **Persistent settings**: Edit `/home/umbrel/umbrel/app-data/allied-allied-links/data/umbrel.env` on your Umbrel server to configure `DOMAIN`, `BASE_URL`, `ROOT_EMAIL`, `SMTP_*`, or `GITHUB_TOKEN` (if your GitHub repo is private).
+
+#### Option B: Direct SSH Install (`deploy/umbrel/setup-umbrel.sh`)
+If you prefer to build and install directly on the Umbrel Server over SSH without a public GitHub container registry:
+```bash
+sudo bash deploy/umbrel/setup-umbrel.sh
+```
 
 ### Russian law: what the site does and what is in the settings
 
