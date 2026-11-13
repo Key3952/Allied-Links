@@ -66,14 +66,18 @@ function serveStatic(ctx) {
 const staticCache = new Map();
 
 function securityHeaders(req, res) {
-  const proto = config.secureCookies ? 'wss' : 'ws';
+  const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
+  const localHost = req.headers.host || 'localhost';
+  const wsHosts = [...new Set([host, localHost])].flatMap(h => [`ws://${h}`, `wss://${h}`]).join(' ');
+  const frameAncestors = process.env.CSP_HEADER_VALUE
+    ? process.env.CSP_HEADER_VALUE.replace(/;\s*$/, '')
+    : "frame-ancestors 'self' https://*.google.com";
   res.setHeader('Content-Security-Policy', [
     "default-src 'self'", "img-src 'self' data: blob:", "media-src 'self' blob:", "style-src 'self'", "script-src 'self'",
-    `connect-src 'self' ${proto}://${req.headers.host || 'localhost'}`, "frame-ancestors 'none'", "base-uri 'none'", "form-action 'self'", "object-src 'none'",
+    `connect-src 'self' ${wsHosts}`, frameAncestors, "base-uri 'none'", "form-action 'self'", "object-src 'none'",
   ].join('; '));
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
-  res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Permissions-Policy', 'microphone=(self), camera=(), geolocation=()');
   if (config.secureCookies) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
 }
@@ -89,7 +93,10 @@ function checkOrigin(req) {
   if (origin === 'null') throw new UserError(t('This form was sent from another website.'), 403); // sandboxed frames, file:// pages
   let host;
   try { host = new URL(origin).host; } catch { host = ''; }
-  if (host !== req.headers.host) throw new UserError(t('This form was sent from another website.'), 403);
+  const fwdHost = req.headers['x-forwarded-host'] ? String(req.headers['x-forwarded-host']).split(',')[0].trim() : '';
+  if (host !== req.headers.host && (!fwdHost || host !== fwdHost)) {
+    throw new UserError(t('This form was sent from another website.'), 403);
+  }
 }
 
 const server = http.createServer(async (req, res) => {

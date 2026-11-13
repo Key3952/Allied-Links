@@ -79,9 +79,9 @@ export function parseCookies(header) {
 }
 
 export function cookie(name, value, maxAgeSec, { httpOnly = true } = {}) {
-  let c = `${name}=${encodeURIComponent(value)}; Path=/; SameSite=Lax; Max-Age=${maxAgeSec}`;
+  const sameSite = config.secureCookies && process.env.APP_URL ? 'None; Secure; Partitioned' : (config.secureCookies ? 'Lax; Secure' : 'Lax');
+  let c = `${name}=${encodeURIComponent(value)}; Path=/; SameSite=${sameSite}; Max-Age=${maxAgeSec}`;
   if (httpOnly) c += '; HttpOnly';
-  if (config.secureCookies) c += '; Secure';
   return c;
 }
 

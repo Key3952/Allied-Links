@@ -5,7 +5,7 @@ import { MEDIA_TYPES, mediaLimits, ACCEPT } from '../images.js';
 import { storeChatFile, libraryFor, mayOpenChatFile, pendingChatFiles, approveChatFile, rejectChatFile } from '../chatfiles.js';
 import { esc, UserError, timeTag, fmtSize } from '../util.js';
 import { t } from '../i18n.js';
-import { page, banner, box, ASSET_V, csrfField, postButton, userLink } from '../views.js';
+import { page, banner, box, ASSET_V, csrfField, postButton, userLink, svgIcon } from '../views.js';
 import { ownerNotice } from './admin.js';
 import { isStaff, isTimeBanned, TIMEOUTS, can } from '../trust.js';
 import { isChatMuted } from '../automod.js';
@@ -33,12 +33,12 @@ export default function chatRoutes(r) {
         <div class="box"><div class="boxbar"><h2>${t('Members')}</h2></div><div class="boxcontent" id="memberList"></div></div>
       </div>
       <div class="chatMain box">
-        <div class="boxbar"><h2 id="groupTitle">…</h2> <button type="button" id="groupMenuBtn" class="linkbtn groupMenuBtn" title="${t('Group settings')}">⚙ ${t('group settings')}</button><span id="connState"></span></div>
+        <div class="boxbar"><h2 id="groupTitle">…</h2> <button type="button" id="groupMenuBtn" class="linkbtn groupMenuBtn" title="${t('Group settings')}">${svgIcon('settings')} ${t('group settings')}</button><span id="connState"></span></div>
         <div id="pinBar" class="pinbar" hidden></div>
         <div id="screens" class="screens" hidden></div>
         <div id="messages" class="messages"></div>
         <form id="sendForm" class="sendForm"><textarea id="msgInput" rows="2" maxlength="2000"></textarea><button>${t('Send')}</button></form>
-        <div class="attachBar"><button type="button" id="attachBtn" class="linkbtn">📎 ${t('attach a file')}</button> <button type="button" id="libraryBtn" class="linkbtn">🗂 ${t('approved files')}</button>
+        <div class="attachBar"><button type="button" id="attachBtn" class="linkbtn">${svgIcon('paperclip')} ${t('attach a file')}</button> <button type="button" id="libraryBtn" class="linkbtn">${svgIcon('folder')} ${t('approved files')}</button>
           <input type="file" id="attachInput" hidden></div>
       </div>
       <div id="audioSink" hidden></div>

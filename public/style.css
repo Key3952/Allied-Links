@@ -1,5 +1,50 @@
-/* Old-school imageboard look: Yotsuba (default), Yotsuba B, Yotsuba Dark; plus a modern theme further down. */
-:root, body.yotsuba {
+/* Strict Nord TUI (default) + classic imageboard themes (Yotsuba, Yotsuba B, Yotsuba Dark, Modern). */
+:root, body.nord {
+  /* Strict Nord TUI design tokens */
+  --nord-canvas: #1E222A;
+  --nord-panel: #242933;
+  --nord-elevated: #2E3440;
+  --nord-hover: #3B4252;
+  --nord-border: #3B4252;
+  --nord-border-focus: #4C566A;
+  --nord-border-structural: 1px solid #3B4252;
+  --nord-border-active: 1px solid #4C566A;
+  --nord-text-primary: #ECEFF4;
+  --nord-text-secondary: #D8DEE9;
+  --nord-text-muted: #7B88A1;
+  --nord-accent: #88C0D0;
+  --nord-status-up: #A3BE8C;
+  --nord-status-warn: #EBCB8B;
+  --nord-status-down: #BF616A;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Mapped component tokens */
+  --bg: var(--nord-canvas);
+  --bg-top: var(--nord-canvas);
+  --text: var(--nord-text-primary);
+  --link: var(--nord-accent);
+  --link-hover: var(--nord-text-primary);
+  --title: var(--nord-text-primary);
+  --reply-bg: var(--nord-panel);
+  --reply-border: var(--nord-border);
+  --hilite: var(--nord-elevated);
+  --block-bg: var(--nord-elevated);
+  --block-border: var(--nord-border);
+  --block-text: var(--nord-text-muted);
+  --name: var(--nord-status-up);
+  --subject: var(--nord-accent);
+  --quote: var(--nord-status-up);
+  --quotelink: var(--nord-accent);
+  --box-bar: var(--nord-elevated);
+  --box-border: var(--nord-border);
+  --muted: var(--nord-text-muted);
+  --input-bg: var(--nord-elevated);
+  --input-text: var(--nord-text-primary);
+  color-scheme: dark;
+}
+
+body.yotsuba {
   --bg: #ffffee;
   --bg-top: #fed6af;
   --text: #800000;
@@ -21,6 +66,7 @@
   --muted: #a07070;
   --input-bg: #ffffff;
   --input-text: #000000;
+  color-scheme: light;
 }
 body.yotsuba-b {
   --bg: #eef2ff;
@@ -661,3 +707,468 @@ body.yotsuba-dark input[type=submit]:hover, body.yotsuba-dark button:not(.linkbt
 .rfLink { font-size: 9pt; }
 .secretBadges { margin-top: 6px; padding-top: 4px; border-top: 1px dashed var(--reply-border); }
 .badge.secret { border-style: dashed; background: rgba(120, 80, 200, .08); }
+
+/* Monochrome 1.5px stroke SVG icons */
+.ico {
+  display: inline-block;
+  vertical-align: -2px;
+  flex-shrink: 0;
+  stroke-width: 1.5;
+}
+
+/* ---------- Strict Nord TUI theme (default) ---------- */
+body.nord {
+  background: var(--nord-canvas);
+  background-image: none;
+  color: var(--nord-text-primary);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  padding: 0 12px 20px;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Primary font ('JetBrains Mono', monospace) for headers, data, metrics, tables, badges, and code */
+body.nord h1,
+body.nord h2,
+body.nord h3,
+body.nord code,
+body.nord pre,
+body.nord time,
+body.nord .navlinks,
+body.nord .navlinks2,
+body.nord .boardTitle,
+body.nord .boxbar h2,
+body.nord .postblock,
+body.nord .postInfo,
+body.nord .postNum,
+body.nord .fileText,
+body.nord .fileInfo,
+body.nord .tbl,
+body.nord .kv th,
+body.nord .badge,
+body.nord .badgeN,
+body.nord .capcode,
+body.nord .pendingtag,
+body.nord .statline,
+body.nord .summary,
+body.nord .pagelist,
+body.nord .mtime,
+body.nord .smeta,
+body.nord .daysep,
+body.nord .newsep,
+body.nord .queueHead,
+body.nord .formTitle,
+body.nord .postingMode,
+body.nord .footer,
+body.nord .treeSvg text {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Secondary font ('IBM Plex Sans', sans-serif) for body descriptions and prose */
+body.nord .postMessage,
+body.nord .desc,
+body.nord .para,
+body.nord .ruleslist,
+body.nord .smsg,
+body.nord .msg {
+  font-family: var(--font-sans);
+  color: var(--nord-text-secondary);
+}
+
+/* Strict visual constraints: zero gradients, zero box-shadows, 2px sharp corners */
+body.nord *,
+body.nord *::before,
+body.nord *::after {
+  box-shadow: none !important;
+}
+
+body.nord .navlinks {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  margin: 0 -12px 10px;
+  padding: 6px 12px;
+  background: var(--nord-panel);
+  border-bottom: var(--nord-border-structural);
+  font-size: 12px;
+  color: var(--nord-text-muted);
+}
+
+body.nord .navlinks a,
+body.nord .navmenu > summary {
+  color: var(--nord-text-secondary);
+  padding: 3px 6px;
+  border-radius: 2px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+body.nord .navlinks a:hover,
+body.nord .navmenu > summary:hover,
+body.nord .navmenu[open] > summary {
+  background: var(--nord-hover);
+  color: var(--nord-text-primary);
+  border-color: var(--nord-border-focus);
+}
+
+body.nord .navlinks .walls {
+  color: var(--nord-text-muted);
+}
+body.nord .navlinks .walls a {
+  color: var(--nord-accent);
+  padding: 2px 4px;
+}
+
+body.nord .navdrop,
+body.nord .picker {
+  background: var(--nord-elevated);
+  border: var(--nord-border-active);
+  border-radius: 2px;
+  padding: 3px 0;
+}
+
+body.nord .navdrop a,
+body.nord .navdrop .navlogout button {
+  color: var(--nord-text-secondary);
+  padding: 5px 10px;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+body.nord .navdrop a:hover,
+body.nord .navdrop .navlogout button:hover,
+body.nord .picker button:hover {
+  background: var(--nord-hover);
+  color: var(--nord-text-primary);
+}
+
+/* Banner & Dividers */
+body.nord .boardBanner {
+  margin: 10px 0 8px;
+}
+body.nord .boardTitle {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--nord-text-primary);
+}
+body.nord .boardSubtitle {
+  font-size: 12px;
+  color: var(--nord-text-muted);
+  margin-top: 2px;
+}
+body.nord hr {
+  border-top: var(--nord-border-structural);
+  margin: 8px 0;
+}
+
+/* Panels, Boxes, Cards & Tables */
+body.nord .box,
+body.nord .post.op,
+body.nord .post.reply,
+body.nord .postForm,
+body.nord .queueItem,
+body.nord .cthread,
+body.nord .pagelist,
+body.nord .smsg,
+body.nord .rfList,
+body.nord .treeGraph {
+  background: var(--nord-panel);
+  border: var(--nord-border-structural);
+  border-radius: 2px;
+}
+
+body.nord .post.op {
+  display: flow-root;
+  padding: 8px 10px;
+  margin-bottom: 6px;
+}
+
+body.nord .post.reply {
+  padding: 6px 10px;
+  border: var(--nord-border-structural);
+}
+
+body.nord .post:target,
+body.nord .post.hilite,
+body.nord .msg.flash {
+  background: var(--nord-elevated);
+  border-color: var(--nord-border-focus);
+}
+
+body.nord .boxbar {
+  background: var(--nord-elevated);
+  border-bottom: var(--nord-border-structural);
+  padding: 5px 10px;
+}
+
+body.nord .boxbar h2 {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--nord-text-primary);
+}
+
+body.nord .boxcontent {
+  padding: 8px 10px;
+}
+
+body.nord .postForm {
+  padding: 8px 10px;
+}
+
+body.nord .postblock {
+  background: var(--nord-elevated);
+  border: var(--nord-border-structural);
+  color: var(--nord-text-muted);
+  font-size: 11px;
+  font-weight: 500;
+  padding: 4px 8px;
+}
+
+body.nord .postingMode {
+  background: var(--nord-elevated);
+  border: var(--nord-border-structural);
+  color: var(--nord-accent);
+  font-size: 12px;
+  padding: 3px 6px;
+  margin-bottom: 4px;
+}
+
+/* Inputs, Selects & Buttons */
+body.nord input,
+body.nord textarea,
+body.nord select,
+body.nord button {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  background: var(--nord-elevated);
+  color: var(--nord-text-primary);
+  border: var(--nord-border-structural);
+  border-radius: 2px;
+  padding: 4px 8px;
+  outline: none;
+}
+
+body.nord input:focus,
+body.nord textarea:focus,
+body.nord select:focus,
+body.nord button:focus-visible {
+  border: var(--nord-border-active);
+}
+
+body.nord input[type=submit],
+body.nord button:not(.linkbtn):not(.react):not(.pk) {
+  background: var(--nord-elevated);
+  color: var(--nord-accent);
+  border: var(--nord-border-active);
+  font-weight: 500;
+}
+
+body.nord input[type=submit]:hover,
+body.nord button:not(.linkbtn):not(.react):hover {
+  background: var(--nord-hover);
+  color: var(--nord-text-primary);
+  border-color: var(--nord-accent);
+}
+
+body.nord .linkbtn {
+  background: none !important;
+  border: none;
+  padding: 0;
+  color: var(--nord-accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+body.nord .linkbtn:hover {
+  color: var(--nord-text-primary);
+}
+
+/* Tables & Data Grids */
+body.nord .tbl {
+  background: var(--nord-panel);
+  border: var(--nord-border-structural);
+  font-size: 12px;
+}
+
+body.nord .tbl th {
+  background: var(--nord-elevated);
+  color: var(--nord-text-muted);
+  border: var(--nord-border-structural);
+  padding: 4px 8px;
+  font-weight: 600;
+  text-align: left;
+}
+
+body.nord .tbl td {
+  border: var(--nord-border-structural);
+  padding: 4px 8px;
+  color: var(--nord-text-secondary);
+}
+
+body.nord .tbl tr:hover td {
+  background: var(--nord-hover);
+}
+
+body.nord .kv th {
+  color: var(--nord-text-muted);
+  font-weight: 500;
+}
+
+/* Chat & Voice Rooms */
+body.nord .messages {
+  background: var(--nord-canvas);
+  border-bottom: var(--nord-border-structural);
+}
+
+body.nord .grouplist li {
+  padding: 4px 10px;
+  border-bottom: 1px solid transparent;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+body.nord .grouplist li:hover,
+body.nord .msg:hover {
+  background: var(--nord-hover);
+}
+
+body.nord .grouplist li.active {
+  background: var(--nord-elevated);
+  color: var(--nord-accent);
+  border-left: 2px solid var(--nord-accent);
+}
+
+body.nord .react {
+  background: var(--nord-elevated);
+  border: var(--nord-border-structural);
+  color: var(--nord-text-secondary);
+  border-radius: 2px;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+}
+
+body.nord .react.mine {
+  border-color: var(--nord-accent);
+  color: var(--nord-accent);
+  background: var(--nord-hover);
+}
+
+body.nord .badge,
+body.nord .badgeN {
+  border-radius: 2px;
+  font-family: var(--font-mono);
+}
+
+body.nord .badge {
+  background: var(--nord-elevated);
+  border: var(--nord-border-structural);
+  color: var(--nord-text-secondary);
+}
+
+body.nord .badgeN {
+  background: var(--nord-status-down);
+  color: var(--nord-text-primary);
+  border: none;
+}
+
+/* Semantic Status Colors (UP #A3BE8C, Warning #EBCB8B, DOWN #BF616A) */
+body.nord .okmsg,
+body.nord .appeal-accepted,
+body.nord .vroom.here .vname {
+  color: var(--nord-status-up);
+}
+
+body.nord .approve,
+body.nord .toast.ok,
+body.nord .vmembers li.speaking,
+body.nord .ptt.held {
+  background: var(--nord-elevated);
+  border: 1px solid var(--nord-status-up);
+  color: var(--nord-status-up);
+}
+
+body.nord .strikes,
+body.nord .mpending,
+body.nord .appeal-open,
+body.nord .capcode.senior {
+  color: var(--nord-status-warn);
+}
+
+body.nord mark {
+  background: var(--nord-elevated);
+  color: var(--nord-status-warn);
+  border: 1px solid var(--nord-status-warn);
+}
+
+body.nord .notice {
+  background: var(--nord-elevated);
+  border: 1px solid var(--nord-status-warn);
+  color: var(--nord-text-primary);
+  border-radius: 2px;
+}
+
+body.nord .errmsg,
+body.nord .banned,
+body.nord .warn,
+body.nord .pendingtag,
+body.nord .automodflag,
+body.nord .appeal-rejected,
+body.nord .reportLink,
+body.nord .msg .mdel,
+body.nord .newsep,
+body.nord .capcode.root {
+  color: var(--nord-status-down);
+}
+
+body.nord .newsep {
+  border-top-color: var(--nord-status-down);
+}
+
+body.nord .danger,
+body.nord .toast:not(.ok) {
+  background: var(--nord-elevated);
+  border: 1px solid var(--nord-status-down);
+  color: var(--nord-status-down);
+  border-radius: 2px;
+}
+
+body.nord .post.pending,
+body.nord .cthread.pending {
+  outline: 1px dashed var(--nord-status-warn);
+}
+
+body.nord .capcode.admin {
+  color: var(--nord-accent);
+}
+
+/* Profile backgrounds in Nord TUI: strictly flat surfaces, no gradients */
+body.nord .profileBg,
+body.nord .bg-paper,
+body.nord .bg-dots,
+body.nord .bg-stripes,
+body.nord .bg-grid,
+body.nord .bg-sunset,
+body.nord .bg-ocean,
+body.nord .bg-forest,
+body.nord .bg-night {
+  background: var(--nord-panel) !important;
+  background-image: none !important;
+  color: var(--nord-text-primary) !important;
+  border: var(--nord-border-structural);
+  border-radius: 2px;
+}
+
+body.nord .treeSvg .role-root rect { stroke: var(--nord-status-down); }
+body.nord .treeSvg .role-root .nname { fill: var(--nord-status-down); }
+body.nord .treeSvg .role-senior rect,
+body.nord .treeSvg .role-admin rect { stroke: var(--nord-accent); }
+

@@ -704,7 +704,8 @@ export function attachRealtime(server) {
     if (path !== '/ws') return deny(404);
     let originHost = null;
     try { originHost = new URL(req.headers.origin).host; } catch { /* no origin */ }
-    if (originHost !== req.headers.host) return deny(403); // blocks other sites from opening a socket with your cookie
+    const fwdHost = req.headers['x-forwarded-host'] ? String(req.headers['x-forwarded-host']).split(',')[0].trim() : '';
+    if (originHost !== req.headers.host && (!fwdHost || originHost !== fwdHost)) return deny(403); // blocks other sites from opening a socket with your cookie
     const session = sessionFromCookieHeader(req.headers.cookie);
     if (!session) return deny(401);
     const lang = pickLang(parseCookies(req.headers.cookie), req.headers['accept-language']);

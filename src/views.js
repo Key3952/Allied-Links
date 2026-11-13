@@ -16,7 +16,33 @@ import { kindOf, mediaLimits, ACCEPT } from './images.js';
 
 export const ASSET_V = Date.now().toString(36);
 
-const THEMES = { y: 'yotsuba', b: 'yotsuba-b', d: 'yotsuba-dark', m: 'modern' };
+const THEMES = { n: 'nord', y: 'yotsuba', b: 'yotsuba-b', d: 'yotsuba-dark', m: 'modern' };
+
+const SVG_PATHS = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  tree: '<circle cx="12" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M12 7.5v4m0 0L6 16.5m6-5 6 5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  rules: '<path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zm3 5h6m-6 4h6m-6 4h4"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  mail: '<rect width="18" height="14" x="3" y="5" rx="1"/><path d="m3 6 9 6 9-6"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  flag: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+  scale: '<path d="M12 3v18m-7-3h14M5 8l-3 6h6L5 8zm14 0-3 6h6l-3-6zM5 8h14"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+  user: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  power: '<path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 9.3-9.3 2 2-3 3 2 2-3 3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  paperclip: '<path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  music: '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+};
+
+export const svgIcon = name => `<svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_PATHS[name] || ''}</svg>`;
 
 export const csrfField = ctx => (ctx.session ? `<input type="hidden" name="_csrf" value="${esc(ctx.session.csrf)}">` : '');
 
@@ -57,7 +83,7 @@ export function page(ctx, title, body, status = 200) {
   const notices = u ? unreadCount(u.id) : 0;
   const fromServer = u ? memberUnread(u.id) : 0;
   const waiting = canAnswer(u) ? waitingThreads() : 0;
-  const theme = THEMES[ctx.cookies.theme] || THEMES.y;
+  const theme = THEMES[ctx.cookies.theme] || THEMES.n;
   const owner = getSite().ownerEmail;
   const here = encodeURIComponent(ctx.url.pathname + ctx.url.search);
   const langSwitch = ['en', 'ru'].map(code => (code === lang() ? `<b>${code.toUpperCase()}</b>`
@@ -65,30 +91,30 @@ export function page(ctx, title, body, status = 200) {
   const wallLinks = walls.map(w => `<a href="/${esc(w.slug)}/">${esc(w.slug)}</a>`).join(' / ');
   // Menus with words and icons, so it is clear where everything is. Counters show what waits for you.
   const badge = n => (n ? ` <span class="badgeN">${n}</span>` : '');
-  const item = (href, icon, label, n = 0, title = '') => `<a href="${href}"${n ? ' class="hot"' : ''}${title ? ` title="${esc(title)}"` : ''}>${icon} ${label}${badge(n)}</a>`;
-  const menu = (icon, label, n, items, cls = '') => `<details class="navmenu ${cls}"><summary>${icon} ${label}${badge(n)} ▾</summary><div class="navdrop">${items.join('')}</div></details>`;
+  const item = (href, icon, label, n = 0, title = '') => `<a href="${href}"${n ? ' class="hot"' : ''}${title ? ` title="${esc(title)}"` : ''}>${svgIcon(icon)} ${label}${badge(n)}</a>`;
+  const menu = (icon, label, n, items, cls = '') => `<details class="navmenu ${cls}"><summary>${svgIcon(icon)} ${label}${badge(n)} ${svgIcon('chevron')}</summary><div class="navdrop">${items.join('')}</div></details>`;
   const staffWaiting = pending + reports + appeals + waiting;
   const right = u
     ? [
-      item('/notifications', '🔔', t('notifications'), notices),
-      item('/server', '✉', t('server chat'), fromServer, t('strikes, bans and other notices about you; admins answer here')),
-      isStaff(u) ? menu('🛡', t('admin'), staffWaiting, [
-        item('/mod', '📋', t('queue'), pending),
-        item('/admin/reports', '⚑', t('reports'), reports),
-        item('/admin/appeals', '⚖', t('appeals'), appeals),
-        canAnswer(u) ? item('/admin/server', '✉', t('server chat'), waiting) : '',
-        item('/admin/users', '👥', t('users')),
-        item('/admin', '⚙', t('all admin pages')),
+      item('/notifications', 'bell', t('notifications'), notices),
+      item('/server', 'mail', t('server chat'), fromServer, t('strikes, bans and other notices about you; admins answer here')),
+      isStaff(u) ? menu('shield', t('admin'), staffWaiting, [
+        item('/mod', 'list', t('queue'), pending),
+        item('/admin/reports', 'flag', t('reports'), reports),
+        item('/admin/appeals', 'scale', t('appeals'), appeals),
+        canAnswer(u) ? item('/admin/server', 'mail', t('server chat'), waiting) : '',
+        item('/admin/users', 'users', t('users')),
+        item('/admin', 'settings', t('all admin pages')),
       ], 'right') : '',
-      menu('👤', esc(u.name), 0, [
-        item(`/u/${encodeURIComponent(u.name)}`, '👤', t('my profile')),
-        item('/settings', '⚙', t('settings')),
-        item('/invites', '✉', t('invites')),
-        item('/appeals', '⚖', t('appeals')),
-        `<div class="navlogout">${postButton(ctx, '/logout', `⏻ ${t('logout')}`)}</div>`,
+      menu('user', esc(u.name), 0, [
+        item(`/u/${encodeURIComponent(u.name)}`, 'user', t('my profile')),
+        item('/settings', 'settings', t('settings')),
+        item('/invites', 'mail', t('invites')),
+        item('/appeals', 'scale', t('appeals')),
+        `<div class="navlogout">${postButton(ctx, '/logout', `${svgIcon('power')} ${t('logout')}`)}</div>`,
       ], 'right'),
     ].filter(Boolean).join(' ')
-    : `${item('/login', '🔑', t('login'))} ${item('/register', '✍', t('register'))}`;
+    : `${item('/login', 'key', t('login'))} ${item('/register', 'edit', t('register'))}`;
   const consent = needsConsent(u) && ctx.url.pathname !== '/privacy'
     ? `<div class="notice consentNotice">${t('The privacy policy has changed (or you have not agreed to it yet). Please read it.')} <a href="/privacy">${t('privacy policy')}</a> ${
       postButton(ctx, '/privacy/accept', t('I agree'), { cls: '', back: ctx.url.pathname + ctx.url.search })}</div>` : '';
@@ -112,13 +138,13 @@ export function page(ctx, title, body, status = 200) {
 <body class="${theme}">
 <div class="navlinks">
   <span class="navleft"><span class="walls" title="${esc(t('walls'))}">[ ${wallLinks || `<i>${t('no walls yet')}</i>`} ]</span>
-    ${item('/', '🏠', t('home'))} ${item('/chat', '💬', t('chat'))} ${item('/tree', '🌳', t('tree'))} ${item('/search', '🔍', t('search'))} ${item('/rules', '📜', t('rules'))}</span>
+    ${item('/', 'home', t('home'))} ${item('/chat', 'chat', t('chat'))} ${item('/tree', 'tree', t('tree'))} ${item('/search', 'search', t('search'))} ${item('/rules', 'rules', t('rules'))}</span>
   <span class="navright">${right}</span>
 </div>
 ${consent}${phoneNotice}${timeban}
 ${body}
 <div class="footer"><hr>
-  ${u ? `<span class="lang">${t('Language')}: ${langSwitch}</span> &middot; ` : ''}${t('Style')}: <select id="themeSel">${themeOpt('y', 'Yotsuba')}${themeOpt('b', 'Yotsuba B')}${themeOpt('d', 'Yotsuba Dark')}${themeOpt('m', t('Modern'))}</select>
+  ${u ? `<span class="lang">${t('Language')}: ${langSwitch}</span> &middot; ` : ''}${t('Style')}: <select id="themeSel">${themeOpt('n', 'Nord TUI')}${themeOpt('y', 'Yotsuba')}${themeOpt('b', 'Yotsuba B')}${themeOpt('d', 'Yotsuba Dark')}${themeOpt('m', t('Modern'))}</select>
   &middot; ${esc(config.siteName)} &middot; <span class="age" title="${esc(t('For adults'))}">18+</span> &middot; <a href="/privacy">${t('privacy policy')}</a>${
   owner ? ` &middot; ${t('contact')}: <a href="mailto:${esc(owner)}">${esc(owner)}</a>` : ''} &middot; ${t('all times are shown in your local time zone')}
 </div>

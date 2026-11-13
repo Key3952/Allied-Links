@@ -8,8 +8,8 @@
 # ---------------------------------------------------------------- the site
 PORT = 3000
 SITE_NAME = Allied Links
-# The address people open (used in login links and invite links).
-BASE_URL = http://localhost:3000
+# The address people open (used in login links and invite links). Empty = http://localhost:PORT (or APP_URL).
+BASE_URL =
 # Where the database and uploaded files are kept.
 DATA_DIR = ./data
 # Time zone: night-time achievements and the times in the console use it.

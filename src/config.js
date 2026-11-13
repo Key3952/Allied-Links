@@ -30,7 +30,7 @@ const num = (v, fallback, min = 0) => {
 };
 const list = v => (v || '').split(',').map(s => s.trim()).filter(Boolean);
 const port = Number(env.PORT || 3000);
-const baseUrl = (env.BASE_URL || `http://localhost:${port}`).replace(/\/+$/, '');
+const baseUrl = (env.BASE_URL || env.APP_URL || `http://localhost:${port}`).replace(/\/+$/, '');
 
 // Russian mail services for login codes (152-FZ art. 12: personal data should not go abroad).
 // SMTP_PRESET picks host and port; SMTP_HOST, if set, wins.

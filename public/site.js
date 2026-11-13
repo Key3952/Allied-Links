@@ -17,12 +17,13 @@
   }
 
   // Theme switcher (remembered in a cookie so the server renders the right one).
-  const THEMES = { y: 'yotsuba', b: 'yotsuba-b', d: 'yotsuba-dark', m: 'modern' };
+  const THEMES = { n: 'nord', y: 'yotsuba', b: 'yotsuba-b', d: 'yotsuba-dark', m: 'modern' };
   const sel = document.getElementById('themeSel');
   if (sel) {
     sel.addEventListener('change', () => {
-      document.cookie = `theme=${sel.value}; Path=/; Max-Age=31536000; SameSite=Lax`;
-      document.body.className = THEMES[sel.value] || THEMES.y;
+      const sameSite = location.protocol === 'https:' && window.top !== window.self ? 'None; Secure; Partitioned' : 'Lax';
+      document.cookie = `theme=${sel.value}; Path=/; Max-Age=31536000; SameSite=${sameSite}`;
+      document.body.className = THEMES[sel.value] || THEMES.n;
     });
   }
 
