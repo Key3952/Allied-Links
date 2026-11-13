@@ -9,7 +9,7 @@
 PORT = 3000
 SITE_NAME = Allied Links
 # The address people open (used in login links and invite links).
-BASE_URL = http://ewz-67.tail979524.ts.net:3000
+BASE_URL = http://localhost:3000
 # Where the database and uploaded files are kept.
 DATA_DIR = ./data
 # Time zone: night-time achievements and the times in the console use it.
@@ -29,8 +29,8 @@ SMTP_PASS =
 MAIL_FROM =
 
 # ---------------------------------------------------------------- console copy for Google Docs
-# A short copy of the console (codes and emails hidden) goes to this file in Google Drive.
-CONSOLE_MIRROR = G:/Мой диск/allied-links-console.txt
+# Optional path to a file where a short copy of the console (codes and emails hidden) is written.
+CONSOLE_MIRROR =
 
 # ---------------------------------------------------------------- the trust tree
 # Strikes until a ban. Root can never be banned.

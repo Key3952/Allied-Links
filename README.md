@@ -80,6 +80,27 @@ Why not shared hosting or "serverless": the messenger needs a permanently runnin
 
 If the provider puts servers behind NAT (AWS, Google Cloud, Oracle), uncomment the `--external-ip` line in `docker-compose.yml` and put the public IP there.
 
+### Deploying on Arch Linux
+
+Arch Linux includes `nodejs` (v24+), `caddy`, `coturn`, and `docker` in the official `extra` repository, so you can run Allied Links either in **Docker Compose** or **natively via `systemd`** (using ~50 MB RAM without container overhead):
+
+1. Copy the repository to `/opt/allied_links`, create `.env` from `.env.example`, and fill in `DOMAIN`, `ROOT_EMAIL`, and `SMTP_*`:
+   ```bash
+   cd /opt/allied_links
+   cp .env.example .env
+   nano .env
+   ```
+2. Run the automated Arch setup script in either Docker or native mode:
+   ```bash
+   # Option A: Docker Compose (app + caddy + coturn containers)
+   sudo bash deploy/arch/setup-arch.sh --docker
+
+   # Option B: Native Arch systemd services (nodejs + caddy + coturn via pacman)
+   sudo bash deploy/arch/setup-arch.sh --native
+   ```
+   The script configures kernel UDP buffers (`/etc/sysctl.d/99-allied-links.conf`), generates `TURN_SECRET` if blank, sets up UFW firewall rules (`80/tcp`, `443/tcp`, `443/udp`, `3478/tcp`, `3478/udp`, `49160:49200/udp`), and starts the services.
+3. For native mode, data is stored in `/var/lib/allied-links` and logs are available via `journalctl -u allied-links -f`.
+
 ### Russian law: what the site does and what is in the settings
 
 - **No data abroad (152-FZ art. 12):** every file is served from the site itself (no CDN, fonts, analytics or captcha; the CSP forbids anything else); login emails go through a Russian mail service (`SMTP_PRESET`, see below).

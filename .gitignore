@@ -1,7 +1,12 @@
 node_modules
 data
 data_backup_*
+backup-*
+*.db
+*.db-wal
+*.db-shm
 .env
+local.env
 *.log
 tools/.drive-tasks-state.json
 tools/.console-sync-state.json

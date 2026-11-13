@@ -8,6 +8,8 @@
   "scripts": {
     "start": "node src/server.js",
     "local": "node --env-file=local.env src/server.js",
+    "build": "node --check src/server.js",
+    "lint": "node --test test/i18n.test.js test/config.test.js",
     "test": "node --test test/*.test.js"
   },
   "engines": {
