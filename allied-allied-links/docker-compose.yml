@@ -26,7 +26,7 @@ services:
       PORT: "3000"
       DATA_DIR: "/data"
       TRUST_PROXY: "1"
-      GITHUB_REPO: "${GITHUB_REPO:-allied-links/allied-links}"
+      GITHUB_REPO: "${GITHUB_REPO:-Key3952/Allied-Links}"
       GITHUB_UPDATE_MODE: "${GITHUB_UPDATE_MODE:-release}"
       GITHUB_BRANCH: "${GITHUB_BRANCH:-main}"
     command:

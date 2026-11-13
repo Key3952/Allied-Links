@@ -16,12 +16,12 @@ description: >-
   - Built-in auto-moderation (look-alike Cyrillic/Latin filter, flood protection, link probation).
   - Bilingual interface (English & Russian) and strict Nord TUI dark aesthetic.
 developer: Allied Links
-website: https://github.com/allied-links/allied-links
+website: https://github.com/Key3952/Allied-Links
 dependencies: []
-repo: https://github.com/allied-links/allied-links
-support: https://github.com/allied-links/allied-links/issues
+repo: https://github.com/Key3952/Allied-Links
+support: https://github.com/Key3952/Allied-Links/issues
 port: 3080
-icon: https://raw.githubusercontent.com/allied-links/allied-links/main/allied-allied-links/icon.jpg
+icon: https://raw.githubusercontent.com/Key3952/Allied-Links/main/allied-allied-links/icon.jpg
 gallery: []
 path: ""
 defaultUsername: "root"
@@ -30,4 +30,4 @@ releaseNotes: >-
   Initial Umbrel Server release with Nord TUI interface, app_proxy integration,
   and Coturn WebRTC voice relay.
 submitter: Allied Links
-submission: https://github.com/allied-links/allied-links
+submission: https://github.com/Key3952/Allied-Links
