@@ -26,8 +26,7 @@ test('the mirror file starts with a header and gets each new line', async () => 
   const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'allied-mirror-')), 'console.txt');
   const write = startMirror(file, msg => assert.fail(msg));
   write('[2026-10-25 10:00:00] started\n');
-  write('[2026-10-25 10:00:02] code 999888 for root\n');
-  await new Promise(r => setTimeout(r, 200));
+  await write('[2026-10-25 10:00:02] code 999888 for root\n');
   const lines = fs.readFileSync(file, 'utf8').split('\n');
   assert.match(lines[0], /^# Allied Links console, started /);
   assert.deepEqual(lines.slice(1), ['[2026-10-25 10:00:00] started', '[2026-10-25 10:00:02] code ****** for root', '']);

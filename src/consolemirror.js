@@ -42,7 +42,7 @@ export function startMirror(file, reportError) {
   const header = () => `# Allied Links console, started ${new Date().toLocaleString('sv-SE').slice(0, 19)}\n`;
   return chunk => {
     const text = compact(chunk);
-    if (!text || broken) return;
+    if (!text || broken) return queue;
     queue = queue.then(async () => {
       let size = -1;
       try { size = (await fs.promises.stat(file)).size; } catch { /* no file yet */ }
@@ -58,5 +58,6 @@ export function startMirror(file, reportError) {
       broken = true;
       reportError(`Console mirror stopped: cannot write ${file}: ${e.message}`);
     });
+    return queue;
   };
 }
