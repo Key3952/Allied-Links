@@ -31,24 +31,40 @@ jobs:
           npm ci
           npm test
 
-      - name: Sync GitHub repository name & pack Umbrel app bundle
+      - name: Sync GitHub repository name, version & pack Umbrel app bundle
         run: |
           node tools/set-github-repo.mjs "${{ github.repository }}"
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             VER="${GITHUB_REF#refs/tags/v}"
-            sed -i "s/^version: .*/version: \"${VER}\"/" allied-allied-links/umbrel-app.yml
-            sed -i "s/^version: .*/version: \"${VER}\"/" deploy/umbrel/umbrel-app.yml
+            npm version "${VER}" --no-git-tag-version --allow-same-version
+          elif [[ "${{ github.event_name }}" == "release" && -n "${{ github.event.release.tag_name }}" ]]; then
+            VER="${{ github.event.release.tag_name }}"
+            VER="${VER#v}"
+            npm version "${VER}" --no-git-tag-version --allow-same-version
           fi
           npm prune --omit=dev
           node tools/pack-umbrel-bundle.mjs
 
-      - name: Commit updated Umbrel App Store manifest & bundle to branch
-        if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+      - name: Commit updated Umbrel App Store manifest & bundle to default branch
         run: |
+          DEFAULT_BRANCH="${{ github.event.repository.default_branch }}"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add allied-allied-links/ deploy/umbrel/umbrel-app.yml
+          if [[ "${GITHUB_REF}" != "refs/heads/${DEFAULT_BRANCH}" ]]; then
+            TMP_SYNC="$(mktemp -d)"
+            cp package.json "${TMP_SYNC}/package.json"
+            cp -r allied-allied-links "${TMP_SYNC}/allied-allied-links"
+            cp deploy/umbrel/umbrel-app.yml "${TMP_SYNC}/deploy-umbrel-app.yml"
+            git fetch origin "${DEFAULT_BRANCH}"
+            git checkout -B "${DEFAULT_BRANCH}" "origin/${DEFAULT_BRANCH}"
+            cp "${TMP_SYNC}/package.json" package.json
+            rm -rf allied-allied-links
+            cp -r "${TMP_SYNC}/allied-allied-links" allied-allied-links
+            cp "${TMP_SYNC}/deploy-umbrel-app.yml" deploy/umbrel/umbrel-app.yml
+            rm -rf "${TMP_SYNC}"
+          fi
+          git add package.json allied-allied-links/ deploy/umbrel/umbrel-app.yml
           if ! git diff --cached --quiet; then
             git commit -m "chore(umbrel): sync repo manifest and app bundle [skip ci]"
-            git push origin "HEAD:${GITHUB_REF#refs/heads/}"
+            git push origin "HEAD:${DEFAULT_BRANCH}"
           fi

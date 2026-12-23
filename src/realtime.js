@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { get, all, run, insert, tx } from './db.js';
 import { config } from './config.js';
-import { UserError, now, fmtDate, parseCookies, noControl } from './util.js';
+import { UserError, now, fmtDate, parseCookies, noControl, realClientIp } from './util.js';
 import { t, N, withLang, pickLang, sys, shown } from './i18n.js';
 import { bus } from './events.js';
 import { sessionFromCookieHeader, sessionAlive } from './auth.js';
@@ -693,6 +693,7 @@ bus.on('groups-changed', uids => {
   }
 });
 
+let pingStarted = false;
 export function attachRealtime(server) {
   server.on('upgrade', (req, socket, head) => {
     const deny = code => {
@@ -711,19 +712,22 @@ export function attachRealtime(server) {
     const session = sessionFromCookieHeader(req.headers.cookie);
     if (!session) return deny(401);
     const lang = pickLang(parseCookies(req.headers.cookie), req.headers['accept-language']);
-    const ip = config.trustProxy && req.headers['x-forwarded-for'] ? String(req.headers['x-forwarded-for']).split(',')[0].trim() : req.socket.remoteAddress;
+    const ip = realClientIp(req);
     wss.handleUpgrade(req, socket, head, ws => onConnect(ws, session.user, lang, session.id, ip));
   });
 
   // Drop dead connections so ghosts do not stay in voice rooms.
-  setInterval(() => {
-    for (const uid of byUser.keys()) touchOnline(uid); // an open chat counts as time online
-    for (const c of conns.values()) {
-      if (!c.alive) { c.ws.terminate(); continue; }
-      c.alive = false;
-      try { c.ws.ping(); } catch { /* closing */ }
-    }
-  }, 25e3).unref();
+  if (!pingStarted) {
+    pingStarted = true;
+    setInterval(() => {
+      for (const uid of byUser.keys()) touchOnline(uid); // an open chat counts as time online
+      for (const c of conns.values()) {
+        if (!c.alive) { c.ws.terminate(); continue; }
+        c.alive = false;
+        try { c.ws.ping(); } catch { /* closing */ }
+      }
+    }, 25e3).unref();
+  }
 }
 
 // A new notice (a strike or ban of someone linked to you): shown at once in open chats.

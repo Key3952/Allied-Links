@@ -199,7 +199,7 @@ export default function accountRoutes(r) {
     // List or picture: the visitor's choice, remembered in a cookie.
     if (ctx.query.view === 'graph' || ctx.query.view === 'list') {
       const had = ctx.res.getHeader('Set-Cookie') || [];
-      ctx.res.setHeader('Set-Cookie', [...[].concat(had), cookie('treeview', ctx.query.view, 31536000, { httpOnly: false })]);
+      ctx.res.setHeader('Set-Cookie', [...[].concat(had), cookie('treeview', ctx.query.view, 31536000, { httpOnly: false, secure: ctx.secure ?? config.secureCookies })]);
     }
     const graph = (ctx.query.view || ctx.cookies.treeview) === 'graph';
     const keep = includeBanned ? '&all=1' : '';

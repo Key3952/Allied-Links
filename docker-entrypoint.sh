@@ -1,8 +1,9 @@
 #!/bin/sh
 # Allied Links container entrypoint:
 # 1. Loads persistent /data/umbrel.env (creating a template on first start if missing).
-# 2. If GITHUB_REPO="owner/repo" is set to a real repository, pulls the latest GitHub Release
-#    (or branch) tarball into /app/src and /app/public before starting the server.
+# 2. Auto-populates STUN_URLS / TURN_URLS from TURN_HOST (or DOMAIN) and TURN_PORT when unset.
+# 3. If GITHUB_REPO="owner/repo" is set and GITHUB_UPDATE_MODE is not off, pulls newer code
+#    from GitHub Releases (semver check, no downgrade/fallback) or branch tarball into /app.
 
 set -e
 
@@ -16,11 +17,15 @@ if [ -d "/data" ] && [ -w "/data" ]; then
 
 SITE_NAME=Allied Links
 TZ=Europe/Moscow
-ROOT_EMAIL=root@umbrel.local
+ROOT_EMAIL=root@algaming.party
 ROOT_NAME=root
-BASE_URL=http://umbrel.local:3080
-DOMAIN=umbrel.local
+DOMAIN=algaming.party
+BASE_URL=https://algaming.party
+HTTPS_PORT=3443
 MAX_UPLOAD_MB=4
+TURN_HOST=turn.algaming.party
+TURN_PORT=3478
+TURN_EXTERNAL_IP=89.112.3.246
 TURN_SECRET=${RAND_SECRET}
 
 # Russian SMTP preset (yandex | mailru | rambler | beget)
@@ -30,9 +35,8 @@ SMTP_PASS=
 MAIL_FROM=
 
 # Automatic code updates from GitHub on container start:
-# Set GITHUB_REPO=owner/repo (e.g. myuser/allied-links)
-# GITHUB_UPDATE_MODE=release (pulls latest GitHub Release) or branch (pulls GITHUB_BRANCH)
-GITHUB_REPO=${GITHUB_REPO:-}
+# GITHUB_UPDATE_MODE=release (only updates if a newer GitHub Release exists) | branch | off
+GITHUB_REPO=${GITHUB_REPO:-Key3952/Allied-Links}
 GITHUB_UPDATE_MODE=release
 GITHUB_BRANCH=main
 GITHUB_TOKEN=
@@ -43,6 +47,7 @@ EOF
 
   # Export non-empty settings from /data/umbrel.env
   while IFS= read -r line || [ -n "$line" ]; do
+    line="$(printf '%s' "$line" | tr -d '\r')"
     case "$line" in
       ''|\#*) continue ;;
     esac
@@ -57,9 +62,20 @@ EOF
   done <"$ENV_FILE"
 fi
 
+# Auto-populate WebRTC STUN/TURN URLs from TURN_HOST (or DOMAIN) and TURN_PORT if unset
+if [ -z "${STUN_URLS:-}" ] || [ -z "${TURN_URLS:-}" ]; then
+  TURN_TARGET="${TURN_HOST:-${DOMAIN:-}}"
+  TURN_PORT_NUM="${TURN_PORT:-3478}"
+  if [ -n "$TURN_TARGET" ]; then
+    [ -z "${STUN_URLS:-}" ] && export STUN_URLS="stun:${TURN_TARGET}:${TURN_PORT_NUM}"
+    [ -z "${TURN_URLS:-}" ] && export TURN_URLS="turn:${TURN_TARGET}:${TURN_PORT_NUM}?transport=udp,turn:${TURN_TARGET}:${TURN_PORT_NUM}?transport=tcp"
+  fi
+fi
+
 # Optional auto-update from GitHub Release or branch tarball
-if [ -n "${GITHUB_REPO:-}" ] && [ "${GITHUB_REPO}" != "owner/repo" ] && [ "${GITHUB_REPO}" != "allied-links/allied-links" ]; then
-  echo "[auto-update] Checking GitHub (${GITHUB_REPO}, mode=${GITHUB_UPDATE_MODE:-release})..."
+UPDATE_MODE="$(printf '%s' "${GITHUB_UPDATE_MODE:-release}" | tr '[:upper:]' '[:lower:]' | tr -d '[:space:]')"
+if [ -n "${GITHUB_REPO:-}" ] && [ "${GITHUB_REPO}" != "owner/repo" ] && [ "${GITHUB_REPO}" != "allied-links/allied-links" ] && [ "$UPDATE_MODE" != "off" ] && [ "$UPDATE_MODE" != "none" ] && [ "$UPDATE_MODE" != "false" ]; then
+  echo "[auto-update] Checking GitHub (${GITHUB_REPO}, mode=${UPDATE_MODE})..."
   if node -e '
     const fs = require("node:fs");
     const path = require("node:path");
@@ -72,21 +88,39 @@ if [ -n "${GITHUB_REPO:-}" ] && [ "${GITHUB_REPO}" != "owner/repo" ] && [ "${GIT
     const headers = { "User-Agent": "Allied-Links-Updater" };
     if (token) headers["Authorization"] = `Bearer ${token}`;
 
+    const parseVer = s => String(s || "").trim().replace(/^v/i, "").split(".").map(n => Number.parseInt(n, 10) || 0);
+    const isNewer = (remote, local) => {
+      const a = parseVer(remote), b = parseVer(local);
+      for (let i = 0; i < Math.max(a.length, b.length, 3); i++) {
+        if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+      }
+      return false;
+    };
+
+    let localVer = "0.0.0";
+    try { localVer = JSON.parse(fs.readFileSync("/app/package.json", "utf8")).version || "0.0.0"; } catch {}
+
     (async () => {
       let tarUrl = `https://codeload.github.com/${repo}/tar.gz/refs/heads/${branch}`;
       let label = `branch:${branch}`;
 
       if (mode === "release") {
         const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.tarball_url) {
-            tarUrl = data.tarball_url;
-            label = `release:${data.tag_name || "latest"}`;
-          }
-        } else {
-          console.log(`[auto-update] No published release found (HTTP ${res.status}), falling back to ${label}`);
+        if (!res.ok) {
+          console.log(`[auto-update] No published release accessible (HTTP ${res.status}); using built-in v${localVer}.`);
+          return;
         }
+        const data = await res.json();
+        if (!data.tarball_url) {
+          console.log(`[auto-update] Release response missing tarball_url; using built-in v${localVer}.`);
+          return;
+        }
+        if (data.tag_name && !isNewer(data.tag_name, localVer)) {
+          console.log(`[auto-update] Built-in v${localVer} is up to date (latest release: ${data.tag_name}).`);
+          return;
+        }
+        tarUrl = data.tarball_url;
+        label = `release:${data.tag_name || "latest"}`;
       }
 
       const dl = await fetch(tarUrl, { headers });
@@ -100,6 +134,9 @@ if [ -n "${GITHUB_REPO:-}" ] && [ "${GITHUB_REPO}" != "owner/repo" ] && [ "${GIT
       if (fs.existsSync(path.join(tmpDir, "src")) && fs.existsSync(path.join(tmpDir, "public"))) {
         fs.cpSync(path.join(tmpDir, "src"), "/app/src", { recursive: true, force: true });
         fs.cpSync(path.join(tmpDir, "public"), "/app/public", { recursive: true, force: true });
+        if (fs.existsSync(path.join(tmpDir, "package.json"))) {
+          fs.copyFileSync(path.join(tmpDir, "package.json"), "/app/package.json");
+        }
         console.log(`[auto-update] Updated /app/src and /app/public from ${repo} (${label})`);
       }
       fs.rmSync(tmpDir, { recursive: true, force: true });

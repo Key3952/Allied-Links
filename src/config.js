@@ -53,6 +53,10 @@ export const russianSmtp = host => Object.values(SMTP_PRESETS).some(p => p.host 
 
 export const config = {
   port,
+  domain: (env.DOMAIN || '').trim(),
+  httpsPort: num(env.HTTPS_PORT, 0),
+  tlsCert: (env.TLS_CERT || '').trim(),
+  tlsKey: (env.TLS_KEY || '').trim(),
   baseUrl,
   secureCookies: baseUrl.startsWith('https://'),
   siteName: env.SITE_NAME || 'Allied Links',

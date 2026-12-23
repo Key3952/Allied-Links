@@ -1,6 +1,6 @@
 {
   "name": "allied-links",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Allied Links (AL): invite-tree imageboard with moderated walls, group chat and voice rooms",
   "type": "module",

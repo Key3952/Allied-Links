@@ -1,13 +1,15 @@
 import http from 'node:http';
+import https from 'node:https';
 import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { config } from './config.js';
+import { ensureTlsCert } from './tls.js';
 import './consolelog.js';
 import { db } from './db.js';
 import { Router, readBody, parseMultipart, send, redirect, safeBack } from './http.js';
-import { UserError, parseCookies, timingSafeEq, cookie, noControl } from './util.js';
+import { UserError, parseCookies, timingSafeEq, cookie, noControl, isSecureReq, realClientIp } from './util.js';
 import { t, withLang, pickLang, LANGS } from './i18n.js';
 import { loadSession, cleanupAuth, userFromCookieHeader } from './auth.js';
 import { ensureRoot } from './trust.js';
@@ -67,7 +69,7 @@ const staticCache = new Map();
 
 const baseHost = (() => { try { return new URL(config.baseUrl).host; } catch { return ''; } })();
 
-function securityHeaders(req, res) {
+function securityHeaders(req, res, secure) {
   const host = req.headers['x-forwarded-host'] || req.headers.host || 'localhost';
   const localHost = req.headers.host || 'localhost';
   const wsHosts = [...new Set([host, localHost, baseHost].filter(Boolean))].flatMap(h => [`ws://${h}`, `wss://${h}`]).join(' ');
@@ -81,12 +83,8 @@ function securityHeaders(req, res) {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'same-origin');
   res.setHeader('Permissions-Policy', 'microphone=(self), camera=(), geolocation=()');
-  if (config.secureCookies) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
+  if (secure) res.setHeader('Strict-Transport-Security', 'max-age=31536000');
 }
-
-const clientIp = req => (config.trustProxy && req.headers['x-forwarded-for']
-  ? String(req.headers['x-forwarded-for']).split(',')[0].trim()
-  : req.socket.remoteAddress || '?');
 
 // Forms must come from this site (the browser sends Origin on POST).
 function checkOrigin(req) {
@@ -101,15 +99,18 @@ function checkOrigin(req) {
   }
 }
 
-const server = http.createServer(async (req, res) => {
+async function onRequest(req, res) {
   let url;
   try { url = new URL(req.url, 'http://local'); } catch { res.writeHead(400); return res.end(); }
-  const ctx = { req, res, url, query: Object.fromEntries(url.searchParams), cookies: parseCookies(req.headers.cookie), ip: clientIp(req), body: {}, files: {} };
-  securityHeaders(req, res);
+  const secure = isSecureReq(req);
+  const ctx = { req, res, url, query: Object.fromEntries(url.searchParams), cookies: parseCookies(req.headers.cookie), ip: realClientIp(req), secure, body: {}, files: {} };
+  securityHeaders(req, res, secure);
   // Everything inside runs in the visitor's language. Russian is for members: anyone not logged in gets English.
   const member = !url.pathname.startsWith('/static/') && !!userFromCookieHeader(req.headers.cookie);
   await withLang(member ? pickLang(ctx.cookies, req.headers['accept-language']) : 'en', () => handle(ctx));
-});
+}
+
+const server = http.createServer(onRequest);
 
 async function handle(ctx) {
   const { req, res, url } = ctx;
@@ -119,7 +120,7 @@ async function handle(ctx) {
     if (url.pathname.startsWith('/static/')) return serveStatic(ctx);
     const switchTo = /^\/lang\/([a-z]{2})$/.exec(url.pathname)?.[1];
     if (switchTo && LANGS.includes(switchTo)) {
-      res.setHeader('Set-Cookie', cookie('lang', switchTo, 365 * 86400, { httpOnly: false }));
+      res.setHeader('Set-Cookie', cookie('lang', switchTo, 365 * 86400, { httpOnly: false, secure: ctx.secure }));
       return redirect(res, safeBack(ctx.query.back, '/'), 302);
     }
     loadSession(ctx);
@@ -159,9 +160,23 @@ server.listen(config.port, () => {
   if (!mailConfigured) console.log('SMTP is not configured: login codes are printed here instead of being emailed.');
 });
 
+let httpsServer = null;
+if (config.httpsPort > 0) {
+  const certFile = config.tlsCert || path.join(config.dataDir, 'tls', 'cert.pem');
+  const keyFile = config.tlsKey || path.join(config.dataDir, 'tls', 'key.pem');
+  const hosts = [config.domain, baseHost.split(':')[0], 'umbrel.local', 'localhost', '127.0.0.1'].filter(Boolean);
+  const tlsMat = ensureTlsCert({ certFile, keyFile, hosts });
+  httpsServer = https.createServer({ key: tlsMat.key, cert: tlsMat.cert }, onRequest);
+  attachRealtime(httpsServer);
+  httpsServer.listen(config.httpsPort, () => {
+    console.log(`HTTPS origin listener ready on port ${config.httpsPort} (${tlsMat.generated ? 'self-signed TLS cert generated' : 'loaded TLS cert'})`);
+  });
+}
+
 for (const sig of ['SIGINT', 'SIGTERM']) {
   process.on(sig, () => {
     server.close();
+    httpsServer?.close();
     db.close();
     process.exit(0);
   });

@@ -22,6 +22,7 @@ function addCookie(res, value) {
   const existing = res.getHeader('Set-Cookie');
   res.setHeader('Set-Cookie', [...(Array.isArray(existing) ? existing : existing ? [existing] : []), value]);
 }
+const cookieOpts = ctx => ({ secure: ctx.secure ?? config.secureCookies });
 
 function sessionFromSid(sid) {
   if (!sid) return null;
@@ -49,7 +50,7 @@ export function loadSession(ctx) {
   // Sliding expiry: active users stay logged in.
   if (s.expires_at - now() < SESSION_MS - DAY) {
     run('UPDATE sessions SET expires_at = ? WHERE id = ?', now() + SESSION_MS, s.id);
-    addCookie(ctx.res, cookie('sid', s.sid, SESSION_MS / 1000));
+    addCookie(ctx.res, cookie('sid', s.sid, SESSION_MS / 1000, cookieOpts(ctx)));
   }
 }
 
@@ -58,7 +59,7 @@ function startSession(ctx, userId) {
   const sid = randomId(32);
   run('INSERT INTO sessions (id, user_id, csrf, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
     sha256(sid), userId, randomId(18), now(), now() + SESSION_MS);
-  addCookie(ctx.res, cookie('sid', sid, SESSION_MS / 1000));
+  addCookie(ctx.res, cookie('sid', sid, SESSION_MS / 1000, cookieOpts(ctx)));
 }
 
 export function endSession(ctx) {
@@ -66,7 +67,7 @@ export function endSession(ctx) {
     run('DELETE FROM sessions WHERE id = ?', ctx.session.id);
     bus.emit('sessions-ended', ctx.session.user_id);
   }
-  addCookie(ctx.res, cookie('sid', '', 0));
+  addCookie(ctx.res, cookie('sid', '', 0, cookieOpts(ctx)));
 }
 
 // ---------------------------------------------------------------------------
@@ -95,7 +96,7 @@ function firstStepDone(ctx, user) {
   run('DELETE FROM pending_logins WHERE user_id = ?', user.id);
   run('INSERT INTO pending_logins (id, user_id, console_hash, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
     sha256(id), user.id, consoleHash, now(), now() + SECOND_STEP_MS);
-  addCookie(ctx.res, cookie('p2', id, SECOND_STEP_MS / 1000));
+  addCookie(ctx.res, cookie('p2', id, SECOND_STEP_MS / 1000, cookieOpts(ctx)));
   return 'second-step';
 }
 
@@ -105,7 +106,7 @@ function startAppealPass(ctx, userId) {
   const id = randomId(24);
   run('DELETE FROM appeal_passes WHERE user_id = ?', userId);
   run('INSERT INTO appeal_passes (id, user_id, csrf, expires_at) VALUES (?, ?, ?, ?)', sha256(id), userId, randomId(18), now() + APPEAL_MS);
-  addCookie(ctx.res, cookie('ap', id, APPEAL_MS / 1000));
+  addCookie(ctx.res, cookie('ap', id, APPEAL_MS / 1000, cookieOpts(ctx)));
 }
 
 export function appealPass(ctx) {
@@ -120,7 +121,7 @@ export function appealPass(ctx) {
 export function endAppealPass(ctx) {
   const pass = appealPass(ctx);
   if (pass) run('DELETE FROM appeal_passes WHERE id = ?', pass.id);
-  addCookie(ctx.res, cookie('ap', '', 0));
+  addCookie(ctx.res, cookie('ap', '', 0, cookieOpts(ctx)));
 }
 
 export function pendingUser(ctx) {
@@ -152,7 +153,7 @@ export function verifySecondStep(ctx, code) {
     throw new UserError(t('Wrong code.'), 400, { retry: true });
   }
   run('DELETE FROM pending_logins WHERE id = ?', pending.id);
-  addCookie(ctx.res, cookie('p2', '', 0));
+  addCookie(ctx.res, cookie('p2', '', 0, cookieOpts(ctx)));
   // A banned member with Google Authenticator gets to the appeal page only after this step too.
   if (getUser(user.id).status !== 'active') {
     startAppealPass(ctx, user.id);

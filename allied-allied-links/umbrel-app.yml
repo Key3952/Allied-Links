@@ -2,7 +2,7 @@ manifestVersion: 1
 id: allied-allied-links
 category: social
 name: Allied Links
-version: "1.0.0"
+version: "1.0.1"
 tagline: Invite-tree imageboard with moderated walls, group messenger & voice rooms
 description: >-
   Allied Links (AL) is a self-hosted, invite-only imageboard with a trust tree,
@@ -28,7 +28,8 @@ path: ""
 defaultUsername: "root"
 deterministicPassword: false
 releaseNotes: >-
-  Initial Umbrel Community App Store release with automatic GitHub Release / branch code sync,
-  Nord TUI dark aesthetic, and Coturn WebRTC voice relay.
+  Umbrel App Store & Cloudflare prep: built-in HTTPS origin listener on port 3443,
+  direct LAN HTTP port 3081, per-request Secure cookies, Cloudflare real-IP detection,
+  synced Coturn TURN_SECRET / TURN_HOST / TURN_EXTERNAL_IP, and semver-aware auto-updates.
 submitter: Allied Links
 submission: https://github.com/Key3952/Allied-Links

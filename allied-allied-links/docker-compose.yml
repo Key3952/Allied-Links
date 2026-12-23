@@ -8,22 +8,24 @@ services:
       APP_HOST: allied-allied-links_web_1
       APP_PORT: 3000
       PROXY_AUTH_ADD: "false"
-    ports:
-      - "${APP_ALLIED_LINKS_PORT:-3080}:3000"
     depends_on:
       - web
 
   web:
-    image: node:24-alpine
+    image: node:24-slim
     restart: on-failure
     stop_grace_period: 15s
     working_dir: /app
+    ports:
+      - "${APP_ALLIED_LINKS_HTTP_PORT:-3081}:3000"
+      - "${APP_ALLIED_LINKS_HTTPS_PORT:-3443}:3443"
     volumes:
       - ${APP_DATA_DIR}/data:/data
       - ${APP_DATA_DIR}:/umbrel-app:ro
     environment:
       NODE_ENV: "production"
       PORT: "3000"
+      HTTPS_PORT: "3443"
       DATA_DIR: "/data"
       TRUST_PROXY: "1"
       GITHUB_REPO: "${GITHUB_REPO:-Key3952/Allied-Links}"
@@ -32,46 +34,18 @@ services:
     command:
       - /bin/sh
       - -c
-      - |
-        set -e
-        mkdir -p /app /data
-        if [ -f /umbrel-app/app-bundle.tar.gz ]; then
-          tar -xzf /umbrel-app/app-bundle.tar.gz -C /app
-        fi
-        if [ ! -f /app/src/server.js ] && [ -n "$$GITHUB_REPO" ] && [ "$$GITHUB_REPO" != "allied-links/allied-links" ] && [ "$$GITHUB_REPO" != "owner/repo" ]; then
-          wget -qO- "https://codeload.github.com/$$GITHUB_REPO/tar.gz/refs/heads/$${GITHUB_BRANCH:-main}" | tar -xz -C /app --strip-components=1
-        fi
-        if [ ! -d /app/node_modules/ws ] && [ -f /app/package.json ]; then
-          npm install --omit=dev --no-audit --no-fund
-        fi
-        chmod +x /app/docker-entrypoint.sh
-        chown -R 1000:1000 /app /data
-        exec su -s /bin/sh node -c "/app/docker-entrypoint.sh node /app/src/server.js"
+      - "set -e; mkdir -p /app /data; if [ -f /umbrel-app/app-bundle.tar.gz ]; then tar -xzf /umbrel-app/app-bundle.tar.gz -C /app; fi; if [ ! -f /app/src/server.js ] && [ -n \"$$GITHUB_REPO\" ] && [ \"$$GITHUB_REPO\" != \"allied-links/allied-links\" ] && [ \"$$GITHUB_REPO\" != \"owner/repo\" ]; then node -e \"const fs=require('node:fs');const h={'User-Agent':'Allied-Links'};if(process.env.GITHUB_TOKEN)h.Authorization='Bearer '+process.env.GITHUB_TOKEN;fetch('https://codeload.github.com/'+process.env.GITHUB_REPO+'/tar.gz/refs/heads/'+(process.env.GITHUB_BRANCH||'main'),{headers:h}).then(async r=>{if(!r.ok)throw new Error('HTTP '+r.status);fs.writeFileSync('/tmp/repo.tar.gz',Buffer.from(await r.arrayBuffer()));});\" && tar -xzf /tmp/repo.tar.gz -C /app --strip-components=1 && rm -f /tmp/repo.tar.gz; fi; if [ ! -d /app/node_modules/ws ] && [ -f /app/package.json ]; then npm install --omit=dev --no-audit --no-fund; fi; chmod +x /app/docker-entrypoint.sh && chown -R 1000:1000 /app /data; exec su -p -s /bin/sh node -c '/app/docker-entrypoint.sh node /app/src/server.js'"
 
   turn:
     image: coturn/coturn:4.6.2-alpine
     restart: on-failure
     network_mode: host
+    depends_on:
+      - web
+    volumes:
+      - ${APP_DATA_DIR}/data:/data:ro
+    entrypoint:
+      - /bin/sh
+      - -c
     command:
-      - -n
-      - --log-file=stdout
-      - --lt-cred-mech
-      - --use-auth-secret
-      - --static-auth-secret=${TURN_SECRET:-umbrel-turn-secret}
-      - --realm=${DOMAIN:-umbrel.local}
-      - --min-port=49160
-      - --max-port=49200
-      - --no-multicast-peers
-      - --no-cli
-      - --no-tlsv1
-      - --no-tlsv1_1
-      - --denied-peer-ip=0.0.0.0-0.255.255.255
-      - --denied-peer-ip=10.0.0.0-10.255.255.255
-      - --denied-peer-ip=100.64.0.0-100.127.255.255
-      - --denied-peer-ip=127.0.0.0-127.255.255.255
-      - --denied-peer-ip=169.254.0.0-169.254.255.255
-      - --denied-peer-ip=172.16.0.0-172.31.255.255
-      - --denied-peer-ip=192.168.0.0-192.168.255.255
-      - --denied-peer-ip=::1
-      - --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
-      - --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+      - "i=0; while [ ! -f /data/umbrel.env ] && [ $$i -lt 30 ]; do sleep 1; i=$$((i+1)); done; read_env() { [ -f /data/umbrel.env ] || return 0; grep -E \"^$$1=\" /data/umbrel.env | tail -n 1 | cut -d= -f2- | tr -d '\\r'; }; T_SEC=\"$$(read_env TURN_SECRET)\"; T_DOM=\"$$(read_env DOMAIN)\"; T_PORT=\"$$(read_env TURN_PORT)\"; T_EXT=\"$$(read_env TURN_EXTERNAL_IP)\"; T_SEC=\"$${T_SEC:-${TURN_SECRET:-umbrel-turn-secret}}\"; T_DOM=\"$${T_DOM:-${DOMAIN:-algaming.party}}\"; T_PORT=\"$${T_PORT:-3478}\"; set -- -n --log-file=stdout --listening-port=\"$$T_PORT\" --min-port=49160 --max-port=49200 --lt-cred-mech --use-auth-secret --static-auth-secret=\"$$T_SEC\" --realm=\"$$T_DOM\" --fingerprint --no-multicast-peers --no-cli --no-tls --no-dtls --denied-peer-ip=0.0.0.0-0.255.255.255 --denied-peer-ip=10.0.0.0-10.255.255.255 --denied-peer-ip=100.64.0.0-100.127.255.255 --denied-peer-ip=127.0.0.0-127.255.255.255 --denied-peer-ip=169.254.0.0-169.254.255.255 --denied-peer-ip=172.16.0.0-172.31.255.255 --denied-peer-ip=192.168.0.0-192.168.255.255 --denied-peer-ip=::1 --denied-peer-ip=fc00::-fdff:ffff:ffff:ffff:ffff:ffff:ffff:ffff --denied-peer-ip=fe80::-febf:ffff:ffff:ffff:ffff:ffff:ffff:ffff; if [ -n \"$$T_EXT\" ]; then set -- \"$$@\" --external-ip=\"$$T_EXT\"; fi; exec turnserver \"$$@\""

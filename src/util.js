@@ -78,8 +78,30 @@ export function parseCookies(header) {
   return out;
 }
 
-export function cookie(name, value, maxAgeSec, { httpOnly = true } = {}) {
-  const sameSite = config.secureCookies && process.env.APP_URL ? 'None; Secure; Partitioned' : (config.secureCookies ? 'Lax; Secure' : 'Lax');
+export function isSecureReq(req) {
+  if (!req) return config.secureCookies;
+  if (req.socket?.encrypted) return true;
+  if (config.trustProxy) {
+    const proto = req.headers?.['x-forwarded-proto'];
+    if (proto) return String(proto).split(',')[0].trim().toLowerCase() === 'https';
+    const cfv = req.headers?.['cf-visitor'];
+    if (cfv) return /"scheme"\s*:\s*"https"/i.test(String(cfv));
+  }
+  return false;
+}
+
+export function realClientIp(req) {
+  if (config.trustProxy) {
+    const cfIp = req?.headers?.['cf-connecting-ip'];
+    if (cfIp) return String(cfIp).split(',')[0].trim();
+    const xff = req?.headers?.['x-forwarded-for'];
+    if (xff) return String(xff).split(',')[0].trim();
+  }
+  return req?.socket?.remoteAddress || '?';
+}
+
+export function cookie(name, value, maxAgeSec, { httpOnly = true, secure = config.secureCookies } = {}) {
+  const sameSite = secure && process.env.APP_URL ? 'None; Secure; Partitioned' : (secure ? 'Lax; Secure' : 'Lax');
   let c = `${name}=${encodeURIComponent(value)}; Path=/; SameSite=${sameSite}; Max-Age=${maxAgeSec}`;
   if (httpOnly) c += '; HttpOnly';
   return c;
